@@ -117,7 +117,6 @@ if __name__ == "__main__":
   });
 
   function getCodeStorageKey(lang) {
-    // Preserve backward compatibility with existing cses_code_{taskId} for C++
     return lang === "cpp" ? `cses_code_${taskId}` : `cses_code_${lang}_${taskId}`;
   }
 
@@ -194,8 +193,64 @@ if __name__ == "__main__":
     }
   });
 
+  // Find matching bracket indices around the cursor (like VS Code)
+  function findMatchingBrackets(code, pos) {
+    const openToClose = { "(": ")", "{": "}", "[": "]" };
+    const closeToOpen = { ")": "(", "}": "{", "]": "[" };
+
+    // Check character immediately before cursor, or directly at cursor
+    let targetIdx = -1;
+    if (pos > 0 && (openToClose[code[pos - 1]] || closeToOpen[code[pos - 1]])) {
+      targetIdx = pos - 1;
+    } else if (pos < code.length && (openToClose[code[pos]] || closeToOpen[code[pos]])) {
+      targetIdx = pos;
+    }
+
+    if (targetIdx === -1) return null;
+
+    const ch = code[targetIdx];
+    if (openToClose[ch]) {
+      const targetClose = openToClose[ch];
+      let depth = 0;
+      for (let i = targetIdx; i < code.length; i++) {
+        if (code[i] === ch) depth++;
+        else if (code[i] === targetClose) {
+          depth--;
+          if (depth === 0) return new Set([targetIdx, i]);
+        }
+      }
+    } else if (closeToOpen[ch]) {
+      const targetOpen = closeToOpen[ch];
+      let depth = 0;
+      for (let i = targetIdx; i >= 0; i--) {
+        if (code[i] === ch) depth++;
+        else if (code[i] === targetOpen) {
+          depth--;
+          if (depth === 0) return new Set([i, targetIdx]);
+        }
+      }
+    }
+    return null;
+  }
+
+  // Helper to escape plain text and highlight matched bracket indices
+  function formatPlainSegment(segment, startOffset, matchedSet) {
+    if (!matchedSet) return escapeHtml(segment);
+    let out = "";
+    for (let i = 0; i < segment.length; i++) {
+      const globalIdx = startOffset + i;
+      const escaped = escapeHtml(segment[i]);
+      if (matchedSet.has(globalIdx)) {
+        out += `<span class="tok-bracket-match">${escaped}</span>`;
+      } else {
+        out += escaped;
+      }
+    }
+    return out;
+  }
+
   // VS Code Dark+ C++ Syntax Highlighter
-  function highlightCpp(code) {
+  function highlightCpp(code, matchedSet) {
     const tokenRegex =
       /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(#\s*[a-zA-Z_]+[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(if|else|for|while|do|switch|case|default|break|continue|return|goto|try|catch|throw|using|namespace|typedef|template|typename|sizeof|alignof|decltype|noexcept)\b|\b(int|long|short|char|bool|float|double|void|auto|const|constexpr|static|extern|inline|virtual|override|final|struct|class|enum|union|public|private|protected|signed|unsigned|true|false|nullptr|NULL|this|new|delete|operator)\b|\b(vector|string|pair|tuple|array|map|unordered_map|set|unordered_set|multiset|multimap|stack|queue|priority_queue|deque|list|bitset|istream|ostream|ifstream|ofstream|stringstream|size_t|ll|ull|ld|vi|vll|pii|pll)\b|\b(cin|cout|cerr|clog|endl|printf|scanf|getline|ios|sync_with_stdio|tie|min|max|swap|sort|reverse|lower_bound|upper_bound|binary_search|push_back|pop_back|emplace_back|front|back|begin|end|size|empty|clear|insert|erase|find|count|make_pair|make_tuple|first|second|abs|sqrt|pow|gcd|lcm|memset|memcpy)\b|\b(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[uUlLfF]*)\b|\b([a-zA-Z_]\w*)(?=\s*\()/g;
 
@@ -205,7 +260,7 @@ if __name__ == "__main__":
 
     while ((match = tokenRegex.exec(code)) !== null) {
       if (match.index > lastIndex) {
-        result += escapeHtml(code.slice(lastIndex, match.index));
+        result += formatPlainSegment(code.slice(lastIndex, match.index), lastIndex, matchedSet);
       }
 
       const full = escapeHtml(match[0]);
@@ -224,7 +279,7 @@ if __name__ == "__main__":
     }
 
     if (lastIndex < code.length) {
-      result += escapeHtml(code.slice(lastIndex));
+      result += formatPlainSegment(code.slice(lastIndex), lastIndex, matchedSet);
     }
 
     if (code.endsWith("\n")) result += " ";
@@ -232,7 +287,7 @@ if __name__ == "__main__":
   }
 
   // VS Code Dark+ Python Syntax Highlighter
-  function highlightPython(code) {
+  function highlightPython(code, matchedSet) {
     const tokenRegex =
       /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(if|elif|else|for|while|break|continue|return|pass|try|except|finally|raise|with|as|import|from|yield|assert|del|global|nonlocal|in|is|not|and|or)\b|\b(def|class|lambda|async|await|True|False|None|self|cls)\b|\b(int|str|float|bool|list|dict|set|tuple|bytes|bytearray|complex|frozenset|object|type|range|enumerate|zip|map|filter)\b|\b(print|input|len|sum|min|max|abs|sorted|reversed|any|all|ord|chr|bin|hex|oct|pow|divmod|round|open|isinstance|issubclass|hasattr|getattr|setattr)\b|\b(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[jJ]?)\b|\b([a-zA-Z_]\w*)(?=\s*\()/g;
 
@@ -242,7 +297,7 @@ if __name__ == "__main__":
 
     while ((match = tokenRegex.exec(code)) !== null) {
       if (match.index > lastIndex) {
-        result += escapeHtml(code.slice(lastIndex, match.index));
+        result += formatPlainSegment(code.slice(lastIndex, match.index), lastIndex, matchedSet);
       }
 
       const full = escapeHtml(match[0]);
@@ -260,7 +315,7 @@ if __name__ == "__main__":
     }
 
     if (lastIndex < code.length) {
-      result += escapeHtml(code.slice(lastIndex));
+      result += formatPlainSegment(code.slice(lastIndex), lastIndex, matchedSet);
     }
 
     if (code.endsWith("\n")) result += " ";
@@ -268,8 +323,11 @@ if __name__ == "__main__":
   }
 
   function updateHighlight() {
+    const matchedSet = findMatchingBrackets(editor.value, editor.selectionStart);
     highlightEl.innerHTML =
-      currentLang === "python" ? highlightPython(editor.value) : highlightCpp(editor.value);
+      currentLang === "python"
+        ? highlightPython(editor.value, matchedSet)
+        : highlightCpp(editor.value, matchedSet);
     syncScroll();
   }
 
@@ -278,32 +336,90 @@ if __name__ == "__main__":
     highlightEl.scrollLeft = editor.scrollLeft;
   }
 
-  editor.addEventListener("input", () => {
+  function saveEditorState() {
     updateHighlight();
     chrome.storage.local.set({ [getCodeStorageKey(currentLang)]: editor.value });
-  });
+  }
 
+  editor.addEventListener("input", saveEditorState);
   editor.addEventListener("scroll", syncScroll);
+  editor.addEventListener("click", updateHighlight);
+  editor.addEventListener("keyup", updateHighlight);
+  editor.addEventListener("select", updateHighlight);
 
-  // Tab indentation + auto-close pairs
+  // VS Code-style Tab, Shift+Tab, Smart Enter Auto-Indent, and Auto-Close Pairs
   const PAIRS = { "{": "}", "(": ")", "[": "]", '"': '"', "'": "'" };
+  const CLOSERS = new Set(["}", ")", "]", '"', "'"]);
+
   editor.addEventListener("keydown", (e) => {
     const start = editor.selectionStart;
     const end = editor.selectionEnd;
+    const val = editor.value;
 
+    // 1. Tab & Shift+Tab (4-space indent / unindent)
     if (e.key === "Tab") {
       e.preventDefault();
-      editor.value = editor.value.substring(0, start) + "    " + editor.value.substring(end);
-      editor.selectionStart = editor.selectionEnd = start + 4;
-      updateHighlight();
-      chrome.storage.local.set({ [getCodeStorageKey(currentLang)]: editor.value });
-    } else if (PAIRS[e.key] && start === end) {
+      if (e.shiftKey) {
+        const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+        const linePrefix = val.slice(lineStart, lineStart + 4);
+        const spacesToRemove = linePrefix.match(/^ {1,4}/)?.[0].length || 0;
+        if (spacesToRemove > 0) {
+          editor.value = val.slice(0, lineStart) + val.slice(lineStart + spacesToRemove);
+          editor.selectionStart = editor.selectionEnd = Math.max(lineStart, start - spacesToRemove);
+          saveEditorState();
+        }
+      } else {
+        editor.value = val.slice(0, start) + "    " + val.slice(end);
+        editor.selectionStart = editor.selectionEnd = start + 4;
+        saveEditorState();
+      }
+      return;
+    }
+
+    // 2. Smart Enter Auto-Indent (like VS Code)
+    if (e.key === "Enter") {
       e.preventDefault();
-      const close = PAIRS[e.key];
-      editor.value = editor.value.substring(0, start) + e.key + close + editor.value.substring(end);
+      const lineStart = val.lastIndexOf("\n", start - 1) + 1;
+      const currentLine = val.slice(lineStart, start);
+      const baseIndent = currentLine.match(/^[ ]*/)[0];
+      const trimmedBefore = currentLine.trimEnd();
+      const charBefore = trimmedBefore.slice(-1);
+      const charAfter = val[end] || "";
+
+      if (charBefore === "{" && charAfter === "}") {
+        const innerIndent = baseIndent + "    ";
+        const insert = `\n${innerIndent}\n${baseIndent}`;
+        editor.value = val.slice(0, start) + insert + val.slice(end);
+        editor.selectionStart = editor.selectionEnd = start + 1 + innerIndent.length;
+        saveEditorState();
+        return;
+      }
+
+      const shouldIncreaseIndent =
+        charBefore === "{" || (currentLang === "python" && charBefore === ":");
+      const nextIndent = shouldIncreaseIndent ? baseIndent + "    " : baseIndent;
+
+      editor.value = val.slice(0, start) + "\n" + nextIndent + val.slice(end);
+      editor.selectionStart = editor.selectionEnd = start + 1 + nextIndent.length;
+      saveEditorState();
+      return;
+    }
+
+    // 3. Step over closing bracket/quote if already present right after cursor
+    if (CLOSERS.has(e.key) && start === end && val[start] === e.key) {
+      e.preventDefault();
       editor.selectionStart = editor.selectionEnd = start + 1;
       updateHighlight();
-      chrome.storage.local.set({ [getCodeStorageKey(currentLang)]: editor.value });
+      return;
+    }
+
+    // 4. Auto-close opening bracket/quote
+    if (PAIRS[e.key] && start === end) {
+      e.preventDefault();
+      const close = PAIRS[e.key];
+      editor.value = val.slice(0, start) + e.key + close + val.slice(end);
+      editor.selectionStart = editor.selectionEnd = start + 1;
+      saveEditorState();
     }
   });
 
@@ -514,7 +630,7 @@ if __name__ == "__main__":
     renderConsole();
   });
 
-  // Submit directly to CSES using its real upload form (supports C++ and Python 3)
+  // Submit directly to CSES using its real upload form
   submitBtn.addEventListener("click", async () => {
     submitBtn.disabled = true;
     submitBtn.textContent = "Submitting...";

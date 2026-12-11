@@ -181,6 +181,12 @@ body.cses-lc-active {
 .tok-io      { color: #9cdcfe; }
 .tok-func    { color: #dcdcaa; }
 .tok-number  { color: #b5cea8; }
+.tok-bracket-match {
+  background: rgba(0, 122, 204, 0.35);
+  border: 1px solid #888888;
+  border-radius: 2px;
+  box-sizing: border-box;
+}
 
 /* Draggable Horizontal Divider (Editor <-> Test Cases) */
 #cses-lc-h-splitter {
