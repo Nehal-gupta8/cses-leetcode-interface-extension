@@ -1,0 +1,309 @@
+body.cses-lc-active {
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #1a1a1a !important;
+  color: #eff1f6 !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+#cses-lc-container {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 99999;
+  background: #1a1a1a;
+}
+
+#cses-lc-left {
+  width: 45%;
+  min-width: 240px;
+  max-width: 75%;
+  height: 100%;
+  overflow-y: auto;
+  padding: 20px 28px;
+  box-sizing: border-box;
+  background: #262626;
+  color: #e2e8f0;
+  flex-shrink: 0;
+}
+
+#cses-lc-left a { color: #60a5fa; }
+#cses-lc-left pre {
+  background: #1a1a1a;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #333;
+  overflow-x: auto;
+}
+
+/* Draggable Vertical Divider (Question <-> Editor) */
+#cses-lc-v-splitter {
+  width: 6px;
+  height: 100%;
+  background: #2d2d2d;
+  cursor: col-resize;
+  flex-shrink: 0;
+  position: relative;
+  transition: background 0.15s;
+  z-index: 10;
+}
+
+#cses-lc-v-splitter::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  transform: translateY(-50%);
+  width: 2px;
+  height: 28px;
+  background: #6b7280;
+  border-radius: 2px;
+}
+
+#cses-lc-v-splitter:hover,
+#cses-lc-v-splitter.dragging {
+  background: #60a5fa;
+}
+
+#cses-lc-right {
+  flex: 1;
+  min-width: 300px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #1e1e1e;
+  overflow: hidden;
+}
+
+#cses-lc-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  background: #282828;
+  border-bottom: 1px solid #333;
+  flex-shrink: 0;
+}
+
+#cses-lc-lang-select {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e2e8f0;
+  background: #333;
+  border: 1px solid #4b5563;
+  padding: 5px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  outline: none;
+}
+
+#cses-lc-lang-select:hover {
+  border-color: #60a5fa;
+}
+
+.cses-lc-btn {
+  padding: 7px 16px;
+  border: none;
+  border-radius: 5px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  margin-left: 8px;
+  transition: opacity 0.15s;
+}
+.cses-lc-btn:hover { opacity: 0.85; }
+.cses-lc-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+#cses-lc-run { background: #3e3e3e; color: #fff; }
+#cses-lc-submit { background: #2cbb5d; color: #fff; }
+
+/* VS Code Syntax Highlighting Wrapper */
+#cses-lc-editor-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 120px;
+  width: 100%;
+  background: #1e1e1e;
+  overflow: hidden;
+}
+
+#cses-lc-highlight,
+#cses-lc-editor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 16px;
+  border: none;
+  box-sizing: border-box;
+  font-family: "Fira Code", "Cascadia Code", Consolas, "Courier New", monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: 0px;
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
+}
+
+#cses-lc-highlight {
+  z-index: 1;
+  pointer-events: none;
+  color: #d4d4d4;
+  background: transparent;
+}
+
+#cses-lc-editor {
+  z-index: 2;
+  color: transparent;
+  background: transparent;
+  caret-color: #aeafad;
+  resize: none;
+  outline: none;
+}
+
+#cses-lc-editor::selection {
+  background: rgba(38, 79, 120, 0.65);
+}
+
+/* VS Code Dark+ C++ Token Colors */
+.tok-comment { color: #6a9955; font-style: italic; }
+.tok-preproc { color: #c586c0; }
+.tok-string  { color: #ce9178; }
+.tok-keyword { color: #c586c0; }
+.tok-type    { color: #569cd6; }
+.tok-stl     { color: #4ec9b0; }
+.tok-io      { color: #9cdcfe; }
+.tok-func    { color: #dcdcaa; }
+.tok-number  { color: #b5cea8; }
+
+/* Draggable Horizontal Divider (Editor <-> Test Cases) */
+#cses-lc-h-splitter {
+  height: 6px;
+  width: 100%;
+  background: #2d2d2d;
+  cursor: row-resize;
+  flex-shrink: 0;
+  position: relative;
+  transition: background 0.15s;
+  z-index: 10;
+}
+
+#cses-lc-h-splitter::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  transform: translateX(-50%);
+  height: 2px;
+  width: 28px;
+  background: #6b7280;
+  border-radius: 2px;
+}
+
+#cses-lc-h-splitter:hover,
+#cses-lc-h-splitter.dragging {
+  background: #60a5fa;
+}
+
+/* Bottom Console & Tabs */
+#cses-lc-bottom {
+  height: 36%;
+  min-height: 90px;
+  max-height: 75%;
+  background: #262626;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+#cses-lc-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 8px 16px;
+  background: #202020;
+  border-bottom: 1px solid #333;
+  flex-shrink: 0;
+}
+
+.cses-lc-tab {
+  background: #2e2e2e;
+  color: #cbd5e1;
+  border: 1px solid #3f3f46;
+  border-radius: 5px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cses-lc-tab.active {
+  background: #3f3f46;
+  color: #ffffff;
+  border-color: #60a5fa;
+}
+
+.cses-lc-tab.tab-pass { border-color: #2cbb5d; }
+.cses-lc-tab.tab-fail { border-color: #ef4743; }
+
+#cses-lc-console {
+  flex: 1;
+  padding: 12px 16px;
+  overflow-y: auto;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+.cses-lc-summary {
+  padding: 8px 12px;
+  border-radius: 5px;
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.cses-lc-summary.pass {
+  background: rgba(44, 187, 93, 0.15);
+  color: #2cbb5d;
+  border: 1px solid rgba(44, 187, 93, 0.4);
+}
+
+.cses-lc-summary.fail {
+  background: rgba(239, 71, 67, 0.15);
+  color: #ef4743;
+  border: 1px solid rgba(239, 71, 67, 0.4);
+}
+
+.cses-lc-pass { color: #2cbb5d; font-weight: bold; font-size: 14px; margin-bottom: 6px; }
+.cses-lc-fail { color: #ef4743; font-weight: bold; font-size: 14px; margin-bottom: 6px; }
+.cses-lc-label { color: #9ca3af; font-size: 12px; margin-top: 6px; }
+
+.cses-lc-box {
+  background: #1a1a1a;
+  padding: 8px;
+  border-radius: 4px;
+  margin: 4px 0 8px 0;
+  white-space: pre-wrap;
+  border: 1px solid #333;
+  color: #f1f5f9;
+}
+
+#cses-lc-custom-input {
+  width: 100%;
+  height: 65px;
+  background: #1a1a1a;
+  color: #f1f5f9;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 8px;
+  font-family: monospace;
+  font-size: 13px;
+  box-sizing: border-box;
+  resize: vertical;
+  margin-top: 4px;
+}

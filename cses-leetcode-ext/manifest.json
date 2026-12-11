@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "CSES LeetCode Interface",
+  "version": "1.3",
+  "description": "Adds a LeetCode-style C++ & Python code editor, multi-case test runner, and direct submitter to CSES.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://cses.fi/*",
+    "https://wandbox.org/*",
+    "https://api.codex.jaagrav.in/*",
+    "https://ce.judge0.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://cses.fi/problemset/task/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
